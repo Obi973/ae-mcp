@@ -2,6 +2,10 @@
  * AE MCP Bridge - ExtendScript Host
  */
 
+// JSON polyfill — AE 25.x ExtendScript engine lacks native JSON; without this
+// every JSON.stringify(...) returns undefined and the panel sees empty results.
+#include "json2.jsx"
+
 // Global variables
 var COMMANDS_FOLDER_NAME = "ae-mcp-commands";
 var commandsFolder = null;

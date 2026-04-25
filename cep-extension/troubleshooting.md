@@ -88,6 +88,28 @@
 2. Open Chrome and go to: http://localhost:9999
 3. Check console for errors
 
+### Issue: "Failed to process commands: Unexpected end of JSON input"
+
+If the panel logs this error every poll cycle and no `.response` files are
+produced for queued commands, your AE build's ExtendScript engine likely
+lacks the native `JSON` object.
+
+**Diagnosis** — open the panel, then in Chrome navigate to
+`http://localhost:9999` and click the panel's debug target. In the Console:
+
+```js
+var ci = new CSInterface();
+ci.evalScript('typeof JSON', function(r){ console.log(r); });
+```
+
+If this prints `"undefined"`, you have the issue. AE 25.x on macOS Monterey
+has been observed to ship without native JSON.
+
+**Fix** — a bundled JSON polyfill (`cep-extension/jsx/json2.jsx`) is
+auto-included from `host.jsx` via `#include "json2.jsx"`. The polyfill is a
+no-op on engines that already have native JSON. If you've hand-modified
+`host.jsx`, make sure the `#include` directive near the top is preserved.
+
 ## Advanced Troubleshooting
 
 ### Check CEP Logs
